@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin · โหวต Role Model GROWTH 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#1f2a24;--muted:#6b7570;--line:#e6e2d8;--bg:#faf7f0;--brand:#0f6b4f;--brand-2:#e8f3ee;
+    --G:#2f8f5b;--R:#d9622b;--O:#2f6fb5;--W:#7a4fc0;--T:#0f8c8c;--H:#d1436b}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Sarabun,system-ui,sans-serif;line-height:1.5}
+  h1,h2,h3{font-family:Prompt,Sarabun,sans-serif;margin:0}
+  .wrap{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px}
+  .grid{display:grid;gap:14px}
+  .kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+  .two{grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr))}
+  .kv{font:600 30px Prompt}
+  .kl{color:var(--muted);font-size:14px}
+  .muted{color:var(--muted)}
+  input,button,select{font:inherit}
+  .in{padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;min-width:220px}
+  .btn{padding:10px 16px;border-radius:10px;border:0;background:var(--brand);color:#fff;font-weight:600;cursor:pointer}
+  .btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600;background:#f7f5ef}
+  td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+  .bar{height:8px;border-radius:4px;background:#efebe1;overflow:hidden;min-width:60px}
+  .bar i{display:block;height:100%;border-radius:4px}
+  .tag{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;color:#fff;font:600 13px Prompt}
+  .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+  .tabs button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer}
+  .tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .pill{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--brand-2);color:var(--brand);font-size:13px;font-weight:600}
+  .warn{background:#fff4e5;color:#b45309}
+  .err{color:#b42318;margin-top:8px}
+  .tw{overflow-x:auto}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="row" style="margin-bottom:16px">
+    <div><div class="muted" style="font-size:13px">TNK · Role Model GROWTH 2026</div><h1 style="font-size:24px">หน้า Admin ระบบโหวต</h1></div>
+    <div class="row" id="tools" hidden>
+      <span class="muted" id="stamp"></span>
+      <button class="btn ghost" id="refresh">รีเฟรช</button>
+      <button class="btn ghost" id="csv">ดาวน์โหลดผล (CSV)</button>
+    </div>
+  </div>
+
+  <form class="card" id="login">
+    <h3 style="margin-bottom:6px">ใส่รหัส Admin</h3>
+    <p class="muted" style="margin:0 0 10px">รหัสอยู่ในชีต Settings แถว ADMIN_KEY</p>
+    <input class="in" id="key" type="password" autocomplete="off"> <button class="btn">เข้าดูผล</button>
+    <div class="err" id="err" hidden></div>
+  </form>
+
+  <div id="dash" class="grid" hidden>
+    <div class="grid kpis" id="kpis"></div>
+    <div class="grid two">
+      <div class="card"><h3 style="margin-bottom:10px">การมาโหวตรายฝ่าย</h3><div class="tw"><table id="depts"></table></div></div>
+      <div class="card">
+        <h3 style="margin-bottom:4px">ผลการมอบรางวัล (1 คน 1 รางวัล)</h3>
+        <p class="muted" style="margin:0 0 10px;font-size:13px">ผู้ชนะหลายค่านิยมจะได้รางวัลในค่านิยมที่ได้สัดส่วนเสียงสูงสุด ค่านิยมที่เหลือมอบให้อันดับถัดไป</p>
+        <div class="tw"><table id="awards"></table></div>
+        <div id="multi" style="margin-top:12px"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>คะแนนรายค่านิยม</h3>
+      <div class="tabs" id="vtabs"></div>
+      <div class="tw"><table id="res"></table></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const CONFIG = { API_URL: 'https://script.google.com/macros/s/AKfycbwv4e354pzOmlztpHHfF2D4ti5bbEXhtDjLKNS0YeLZA0rd-wlBr26FfAzuZAWlgPxgoA/exec' };  // ใส่ URL เดียวกับ index.html
+const VC = {G:'var(--G)',R:'var(--R)',O:'var(--O)',W:'var(--W)',T:'var(--T)',H:'var(--H)'};
+let DATA = null, CUR = 'G', KEY = sessionStorage.getItem('rm26_admin') || '';
+const $ = s => document.querySelector(s);
+function td(text, cls){ const e = document.createElement('td'); if (cls) e.className = cls; if (text instanceof Node) e.append(text); else e.textContent = text; return e; }
+function th(text, cls){ const e = document.createElement('th'); if (cls) e.className = cls; e.textContent = text; return e; }
+function tr(...cells){ const r = document.createElement('tr'); r.append(...cells); return r; }
+function bar(p, color){ const b = document.createElement('div'); b.className = 'bar'; const i = document.createElement('i'); i.style.width = Math.max(0, Math.min(100, p)) + '%'; i.style.background = color; b.append(i); return b; }
+function tag(c){ const s = document.createElement('span'); s.className = 'tag'; s.style.background = VC[c]; s.textContent = c; return s; }
+
+async function api(data){
+  if (!CONFIG.API_URL && window.RM_DEMO) return window.RM_DEMO.api('admin', data);
+  const r = await fetch(CONFIG.API_URL, { method: 'POST', body: JSON.stringify(Object.assign({ action: 'admin' }, data)) });
+  return r.json();
+}
+async function load(){
+  const r = await api({ key: KEY });
+  if (!r.ok) { $('#err').textContent = r.error; $('#err').hidden = false; $('#login').hidden = false; $('#dash').hidden = true; return; }
+  sessionStorage.setItem('rm26_admin', KEY);
+  DATA = r; $('#login').hidden = true; $('#dash').hidden = false; $('#tools').hidden = false;
+  $('#stamp').textContent = 'อัปเดต ' + new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+  draw();
+}
+$('#login').addEventListener('submit', e => { e.preventDefault(); KEY = $('#key').value.trim(); load(); });
+$('#refresh').addEventListener('click', load);
+
+function draw(){
+  const d = DATA, pct = d.eligible ? Math.round(d.voted * 1000 / d.eligible) / 10 : 0;
+  const phase = { before: 'ยังไม่เปิดโหวต', open: 'กำลังเปิดโหวต', closed: 'ปิดโหวตแล้ว' }[d.phase];
+  const kp = [[d.voted, 'คนที่โหวตแล้ว'], [d.eligible, 'พนักงานที่มีสิทธิ์'], [pct + '%', 'อัตราการมาโหวต'], [phase, 'สถานะ · ' + d.openAt + ' ถึง ' + d.closeAt]];
+  $('#kpis').replaceChildren(...kp.map(([v, l]) => { const c = document.createElement('div'); c.className = 'card'; const a = document.createElement('div'); a.className = 'kv'; a.textContent = v; const b = document.createElement('div'); b.className = 'kl'; b.textContent = l; c.append(a, b); return c; }));
+
+  const t = $('#depts'); t.replaceChildren(tr(th('ฝ่าย'), th('มีสิทธิ์', 'n'), th('โหวตแล้ว', 'n'), th('%', 'n'), th('')));
+  d.depts.forEach(x => { const p = x.eligible ? Math.round(x.voted * 100 / x.eligible) : 0; t.append(tr(td(x.dept), td(x.eligible, 'n'), td(x.voted, 'n'), td(p + '%', 'n'), td(bar(p, 'var(--brand)')))); });
+
+  const a = $('#awards'); a.replaceChildren(tr(th(''), th('ผู้ได้รับรางวัล'), th('เสียง', 'n'), th('% ในค่านิยม', 'n'), th('อันดับในค่านิยม', 'n')));
+  d.awards.winners.forEach(w => {
+    const name = document.createElement('div'); name.textContent = (w.nickname ? w.nickname + ' · ' : '') + w.name;
+    const sub = document.createElement('div'); sub.className = 'muted'; sub.style.fontSize = '13px'; sub.textContent = w.dept + (w.tieWith && w.tieWith.length ? ' · ⚠ คะแนนเสมอกับ ' + w.tieWith.join(', ') + ' ให้คณะกรรมการตัดสิน' : '');
+    const box = document.createElement('div'); box.append(name, sub);
+    a.append(tr(td(tag(w.value)), td(box), td(w.votes, 'n'), td(w.sharePct + '%', 'n'), td(w.rankInValue === 1 ? '1' : w.rankInValue + ' (รับแทน)', 'n')));
+  });
+  if (!d.awards.winners.length) a.append(tr(td('ยังไม่มีผลโหวต')));
+  const m = $('#multi'); m.replaceChildren();
+  if (d.awards.multiTop.length) {
+    const h = document.createElement('div'); h.className = 'pill warn'; h.textContent = '⭐ ได้คะแนนสูงสุดหลายค่านิยม (มอบ recognition พิเศษ)'; m.append(h);
+    d.awards.multiTop.forEach(x => { const p = document.createElement('div'); p.style.marginTop = '6px'; p.textContent = (x.nickname ? x.nickname + ' · ' : '') + x.name + ' — ' + x.values.join(', '); m.append(p); });
+  }
+
+  $('#vtabs').replaceChildren(...d.results.map(r => { const b = document.createElement('button'); b.className = r.code === CUR ? 'on' : ''; b.textContent = r.code + ' · ' + r.name + ' (' + r.total + ')'; b.onclick = () => { CUR = r.code; draw(); }; return b; }));
+  const r = d.results.find(x => x.code === CUR), max = Math.max(1, ...r.candidates.map(c => c.votes));
+  const rt = $('#res'); rt.replaceChildren(tr(th('#', 'n'), th('ชื่อ'), th('ฝ่าย'), th('เสียง', 'n'), th('%', 'n'), th('')));
+  r.candidates.forEach((c, i) => rt.append(tr(td(i + 1, 'n'), td((c.nickname ? c.nickname + ' · ' : '') + c.name), td(c.dept), td(c.votes, 'n'), td((Math.round(c.share * 1000) / 10) + '%', 'n'), td(bar(c.votes * 100 / max, VC[CUR])))));
+}
+
+$('#csv').addEventListener('click', () => {
+  const rows = [['value', 'value_name', 'rank', 'nickname', 'full_name', 'dept', 'votes', 'share_pct']];
+  DATA.results.forEach(r => r.candidates.forEach((c, i) => rows.push([r.code, r.name, i + 1, c.nickname, c.name, c.dept, c.votes, Math.round(c.share * 1000) / 10])));
+  rows.push([]); rows.push(['AWARDS']); rows.push(['value', 'nickname', 'full_name', 'dept', 'votes', 'share_pct', 'rank_in_value']);
+  DATA.awards.winners.forEach(w => rows.push([w.value, w.nickname, w.name, w.dept, w.votes, w.sharePct, w.rankInValue]));
+  const csv = '﻿' + rows.map(r => r.map(x => '"' + String(x == null ? '' : x).replace(/"/g, '""') + '"').join(',')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'role-model-2026-results.csv'; a.click();
+});
+
+if (KEY) load();
+</script>
+</body>
+</html>
